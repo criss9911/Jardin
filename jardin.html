@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Un jardín para ti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--noche:#0f1226;--bruma:#232850;--rosa:#f4a6c0;--durazno:#ffc9a8;--lila:#c9b6ff;--luz:#ffe9b8;--tallo:#5fae8a;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden}
+body{background:radial-gradient(ellipse at 50% 110%,var(--bruma),var(--noche) 70%);color:var(--luz);font-family:'Cormorant Garamond',Georgia,serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.estrella{position:fixed;width:2px;height:2px;border-radius:50%;background:var(--luz);opacity:.5;animation:brillo 4s ease-in-out infinite}
+@keyframes brillo{50%{opacity:.1}}
+#jardin{position:fixed;inset:0}
+#suelo{position:fixed;left:0;right:0;bottom:0;height:9vh;background:linear-gradient(transparent,#0a0d1c 80%);pointer-events:none}
+#frase{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 9vh) 8vw 0;text-align:center;font-size:clamp(1.5rem,5.5vw,2.3rem);line-height:1.3;font-style:italic;min-height:30vh;pointer-events:none;transition:opacity .9s;opacity:0;text-shadow:0 0 24px #000}
+#frase.ver{opacity:1}
+.flor{position:absolute;bottom:0;width:0;pointer-events:none}
+.tallo{position:absolute;left:-1px;bottom:0;width:2px;height:100%;background:linear-gradient(var(--tallo),#2c6b57);transform-origin:bottom;transform:scaleY(0);animation:crece 1.6s ease-out forwards}
+@keyframes crece{to{transform:scaleY(1)}}
+.hoja{position:absolute;width:16px;height:9px;background:var(--tallo);border-radius:0 100% 0 100%;opacity:0;animation:aparece .8s 1.1s forwards}
+@keyframes aparece{to{opacity:.9}}
+.cabeza{position:absolute;left:0;top:0;width:0;height:0;transform:scale(0) rotate(-40deg);animation:abre 1.6s 1.4s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes abre{to{transform:scale(1) rotate(0)}}
+.p{position:absolute;transform-origin:50% 100%;opacity:.93}
+.centro{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:var(--luz);box-shadow:0 0 18px 4px #ffe9b866}
+.mariposa{position:fixed;font-size:22px;opacity:0;pointer-events:none;animation:vuela 16s linear infinite}
+@keyframes vuela{0%{transform:translate(-10vw,60vh);opacity:0}10%{opacity:.9}50%{transform:translate(50vw,30vh) rotate(8deg)}90%{opacity:.9}100%{transform:translate(110vw,45vh);opacity:0}}
+#inicio,#final{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4rem;padding:8vw;text-align:center;background:rgba(15,18,38,.88);backdrop-filter:blur(3px);transition:opacity 1.4s}
+#inicio{overflow:hidden;background:radial-gradient(circle at 50% 38%,rgba(60,50,110,.55),rgba(15,18,38,.96) 70%)}
+#inicio h1{font-size:clamp(2.8rem,13vw,5rem);font-weight:500;font-style:italic;color:#fff;text-shadow:0 0 18px #f4a6c0,0 0 46px #c9b6ff;animation:entra 1.4s 1.7s both}
+#inicio p{animation:entra 1.2s 2.5s both}
+#inicio button{animation:entra 1.2s 3.2s both,late 2.6s 4.4s ease-in-out infinite}
+@keyframes entra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes late{50%{box-shadow:0 0 46px 8px #f4a6c099;transform:scale(1.05)}}
+.gran{position:relative;width:0;height:0;margin:92px 0 74px;filter:drop-shadow(0 0 22px #f4a6c0aa);animation:gira 70s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.gran .p{animation:petalo 1.5s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes petalo{from{transform:rotate(var(--a)) scale(0);opacity:0}to{transform:rotate(var(--a)) scale(1)}}
+.caida{position:absolute;top:-30px;width:12px;height:16px;border-radius:50% 0 50% 50%;opacity:.7;animation:cae linear infinite;pointer-events:none}
+@keyframes cae{to{transform:translate(var(--dx),115vh) rotate(540deg)}}
+#inicio p,#final p{font-size:clamp(1.2rem,4.5vw,1.6rem);max-width:34ch;line-height:1.45}
+button{font:inherit;font-size:1.3rem;color:var(--noche);background:var(--rosa);border:0;border-radius:2rem;padding:.7rem 2rem;cursor:pointer;box-shadow:0 0 28px #f4a6c055}
+button:focus-visible{outline:3px solid var(--luz);outline-offset:3px}
+#final{opacity:0;pointer-events:none;overflow-y:auto}
+#final.ver{opacity:1;pointer-events:auto}
+#final .firma{font-style:italic;color:var(--rosa)}
+.oculto{opacity:0!important;pointer-events:none!important}
+@media (prefers-reduced-motion:reduce){.gran,.caida,#inicio button{animation:none}.gran .p,#inicio h1,#inicio p{animation-duration:.01s;animation-delay:0s}.estrella,.mariposa{animation:none}.tallo,.cabeza,.hoja{animation-duration:.01s;animation-delay:0s}}
+</style>
+</head>
+<body>
+<div id="jardin"></div>
+<div id="suelo"></div>
+<div id="frase" aria-live="polite"></div>
+
+<div id="inicio">
+  <div class="gran" id="gran"></div>
+  <h1 id="titulo"></h1>
+  <p>Hice este jardín para ti. Toca la pantalla y mira qué florece.</p>
+  <button id="empezar">Entrar al jardín</button>
+</div>
+
+<div id="final">
+  <p id="textoFinal"></p>
+  <p class="firma" id="firma"></p>
+  <button id="seguir">Seguir en el jardín</button>
+</div>
+
+<script>
+/* ===== Personaliza aquí ===== */
+const NOMBRE = "Rachel";      // el nombre de ella
+const FIRMA  = "";            // tu nombre
+const MENSAJES = [
+  "No tengo prisa. Todo lo bueno florece a su tiempo.",
+  "Tu paz va primero, siempre.",
+  "No tienes que ser fuerte todo el tiempo.",
+  "Llorar también es una forma de soltar.",
+  "Puedes sanar a tu ritmo. Yo respeto tus tiempos.",
+  "Tu corazón no está roto para siempre, solo está descansando.",
+  "Si necesitas hablar, te escucho. Si necesitas silencio, también.",
+  "Mereces un cariño tranquilo, que no duela.",
+  "Quiero ganarme tu confianza con hechos, poco a poco.",
+  "Cuando estés lista, aquí estaré. Sin presión."
+];
+const FINAL = "Sé que no es fácil volver a confiar, y no te lo estoy pidiendo. Solo quería que supieras que me importas, que respeto tus tiempos y que, cuando estés lista, aquí voy a estar. Y mientras ese día llega, quiero que sepas que no estás sola.";
+/* ============================ */
+
+const TIPOS = [
+  {n:6, w:20, h:24, r:'50%', colores:['#f4a6c0','#ff8fb1','#ffb7a0'], centro:'#ffe9b8'},                      // rosa
+  {n:3, w:20, h:32, r:'50% 50% 45% 45%/70% 70% 30% 30%', ang:[-26,0,26], colores:['#ff9eb5','#ffc9a8','#c9b6ff'], centro:'#fff3d6'}, // tulipán
+  {n:12, w:8, h:26, r:'50%', colores:['#fff5f0','#ffe3ef'], centro:'#ffd166'},                                // margarita
+  {n:16, w:9, h:26, r:'50%', colores:['#ffd166','#ffbe3b'], centro:'#7a4a2b'},                                // girasol
+  {n:5, w:15, h:34, r:'50% 50% 50% 50%/80% 80% 20% 20%', colores:['#c9b6ff','#b79cff','#e0b0ff'], centro:'#fff3d6'} // lirio
+];
+const COLORES_CAIDA = ['#f4a6c0','#ffd1e3','#c9b6ff'];
+const jardin = document.getElementById('jardin');
+const frase = document.getElementById('frase');
+const inicio = document.getElementById('inicio');
+const fin = document.getElementById('final');
+let plantadas = 0, vistas = 0, listo = false, t;
+
+document.getElementById('titulo').textContent = NOMBRE ? 'Para ' + NOMBRE : 'Un jardín para ti';
+document.getElementById('textoFinal').textContent = FINAL;
+document.getElementById('firma').textContent = FIRMA ? '— ' + FIRMA : '';
+
+const gran = document.getElementById('gran');
+for (let k = 0; k < 14; k++) {
+  const pe = document.createElement('div');
+  pe.className = 'p';
+  pe.style.cssText = 'left:-14px;top:-84px;width:28px;height:84px;border-radius:50% 50% 50% 50%/80% 80% 20% 20%;--a:' + (k * 360 / 14) + 'deg;animation-delay:' + (k * 0.09) + 's;background:linear-gradient(#ffd1e3,#f4a6c0 55%,#c9b6ff)';
+  gran.appendChild(pe);
+}
+const cen = document.createElement('div');
+cen.className = 'centro';
+cen.style.cssText = 'left:-16px;top:-16px;width:32px;height:32px';
+gran.appendChild(cen);
+for (let k = 0; k < 16; k++) {
+  const c = document.createElement('div');
+  c.className = 'caida';
+  c.style.left = Math.random() * 100 + '%';
+  c.style.background = COLORES_CAIDA[k % 3];
+  c.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
+  c.style.animationDuration = 9 + Math.random() * 8 + 's';
+  c.style.animationDelay = -Math.random() * 14 + 's';
+  inicio.appendChild(c);
+}
+
+for (let k = 0; k < 60; k++) {
+  const s = document.createElement('div');
+  s.className = 'estrella';
+  s.style.left = Math.random() * 100 + 'vw';
+  s.style.top = Math.random() * 70 + 'vh';
+  s.style.animationDelay = Math.random() * 4 + 's';
+  document.body.prepend(s);
+}
+
+function plantar(x, y) {
+  const alto = window.innerHeight - y - 10;
+  const f = document.createElement('div');
+  f.className = 'flor';
+  f.style.left = x + 'px';
+  f.style.height = alto + 'px';
+  const T = TIPOS[Math.floor(Math.random() * TIPOS.length)];
+  const color = T.colores[Math.floor(Math.random() * T.colores.length)];
+  let p = '';
+  for (let k = 0; k < T.n; k++) {
+    const ang = T.ang ? T.ang[k] : k * 360 / T.n;
+    p += '<div class="p" style="left:' + (-T.w / 2) + 'px;top:' + (-T.h) + 'px;width:' + T.w + 'px;height:' + T.h + 'px;border-radius:' + T.r + ';background:' + color + ';transform:rotate(' + ang + 'deg)"></div>';
+  }
+  p += '<div class="centro" style="background:' + T.centro + '"></div>';
+  f.innerHTML = '<div class="tallo"></div>' +
+    '<div class="hoja" style="left:2px;bottom:' + alto * .3 + 'px"></div>' +
+    '<div class="hoja" style="right:2px;bottom:' + alto * .5 + 'px;transform:scaleX(-1)"></div>' +
+    '<div class="cabeza">' + p + '</div>';
+  jardin.appendChild(f);
+  plantadas++;
+  if (plantadas === 3) mariposas();
+}
+
+function mariposas() {
+  ['🦋', '🦋', '🦋'].forEach((m, k) => {
+    const b = document.createElement('div');
+    b.className = 'mariposa';
+    b.textContent = m;
+    b.style.animationDelay = k * 5 + 's';
+    b.style.animationDuration = 14 + k * 3 + 's';
+    document.body.appendChild(b);
+  });
+}
+
+function decir(texto) {
+  clearTimeout(t);
+  frase.classList.remove('ver');
+  setTimeout(() => { frase.textContent = texto; frase.classList.add('ver'); }, 350);
+}
+
+jardin.addEventListener('pointerdown', e => {
+  if (!listo) return;
+  const y = Math.max(e.clientY, window.innerHeight * .32);
+  plantar(e.clientX, y);
+  if (vistas < MENSAJES.length) {
+    decir(MENSAJES[vistas++]);
+    if (vistas === MENSAJES.length) t = setTimeout(() => fin.classList.add('ver'), 4500);
+  }
+});
+
+document.getElementById('empezar').onclick = () => {
+  inicio.classList.add('oculto');
+  listo = true;
+  decir('Toca cualquier parte del jardín.');
+};
+document.getElementById('seguir').onclick = () => { fin.classList.remove('ver'); frase.classList.remove('ver'); };
+</script>
+</body>
+</html>
